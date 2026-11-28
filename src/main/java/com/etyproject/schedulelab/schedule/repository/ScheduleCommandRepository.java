@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Lock;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface ScheduleRepository extends JpaRepository<Schedule, UUID> {
+public interface ScheduleCommandRepository extends JpaRepository<Schedule, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Schedule> findByIdAndDeletedAtIsNull(UUID id);
 }

@@ -1,11 +1,10 @@
 package com.etyproject.schedulelab.schedule.controller;
 
 import com.etyproject.schedulelab.common.response.ApiResponse;
-import com.etyproject.schedulelab.schedule.domain.Schedule;
-import com.etyproject.schedulelab.schedule.dto.CreateScheduleRequest;
-import com.etyproject.schedulelab.schedule.dto.CreateScheduleResponse;
-import com.etyproject.schedulelab.schedule.dto.UpdateScheduleCompletionRequest;
-import com.etyproject.schedulelab.schedule.service.ScheduleService;
+import com.etyproject.schedulelab.schedule.dto.command.CreateScheduleRequest;
+import com.etyproject.schedulelab.schedule.dto.command.CreateScheduleResponse;
+import com.etyproject.schedulelab.schedule.dto.command.UpdateScheduleCompletionRequest;
+import com.etyproject.schedulelab.schedule.service.ScheduleCommandService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,8 +16,8 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/schedules")
 @RequiredArgsConstructor
-public class ScheduleController {
-    private final ScheduleService scheduleService;
+public class ScheduleCommandController {
+    private final ScheduleCommandService scheduleService;
 
     @PostMapping
     public ResponseEntity<CreateScheduleResponse> create(
