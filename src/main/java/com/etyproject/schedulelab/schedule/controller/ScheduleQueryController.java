@@ -1,6 +1,7 @@
 package com.etyproject.schedulelab.schedule.controller;
 
 import com.etyproject.schedulelab.common.response.ApiResponse;
+import com.etyproject.schedulelab.schedule.domain.enums.ScheduleType;
 import com.etyproject.schedulelab.schedule.dto.query.SchedulePageResponse;
 import com.etyproject.schedulelab.schedule.dto.query.ScheduleQueryResponse;
 import com.etyproject.schedulelab.schedule.service.ScheduleQueryService;
@@ -9,11 +10,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 @RestController
@@ -24,10 +23,18 @@ public class ScheduleQueryController {
 
     @GetMapping
     public ResponseEntity<SchedulePageResponse> findAll(
+            @RequestParam(name = "type", required = false) ScheduleType type,
+            @RequestParam(name = "from", required = false) LocalDate from,
+            @RequestParam(name = "to",  required = false) LocalDate to,
             Pageable pageable
     ) {
         Page<ScheduleQueryResponse> result =
-                scheduleQueryService.findAll(pageable);
+                scheduleQueryService.findAll(
+                        type,
+                        from,
+                        to,
+                        pageable
+                );
         return ApiResponse.success(
                 HttpStatus.OK,
                 SchedulePageResponse.from(result)

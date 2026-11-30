@@ -1,4 +1,56 @@
 package com.etyproject.schedulelab.schedule.repository;
 
-public interface ScheduleSearchRepository {
+import com.etyproject.schedulelab.schedule.domain.QSchedule;
+import com.etyproject.schedulelab.schedule.domain.Schedule;
+import com.etyproject.schedulelab.schedule.domain.enums.ScheduleType;
+import com.querydsl.core.BooleanBuilder;
+import com.querydsl.jpa.impl.JPAQueryFactory;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@Repository
+@RequiredArgsConstructor
+public class ScheduleSearchRepository {
+    private final JPAQueryFactory queryFactory;
+
+    QSchedule schedule = QSchedule.schedule;
+    public Page<Schedule> search(
+            ScheduleType type,
+            LocalDate from,
+            LocalDate to,
+            Pageable pageable
+    ) {
+        BooleanBuilder conditions = new BooleanBuilder(schedule.deletedAt.isNull());
+        if(type != null){
+            conditions.and(schedule.type.eq(type));
+        }
+
+        if(from != null){
+            conditions.and(schedule.startDate.goe(from));
+        }
+
+        if(to != null){
+            conditions.and(schedule.startDate.loe(to));
+        }
+
+        List<Schedule> content = queryFactory.selectFrom(schedule)
+                .where(conditions)
+                .orderBy(schedule.startDate.asc(), schedule.id.asc())
+                .offset(pageable.getOffset())
+                .limit(pageable.getPageSize())
+                .fetch();
+
+        Long total = queryFactory.select(schedule.count())
+                .from(schedule)
+                .where(conditions)
+                .fetchOne();
+
+        return new PageImpl<>(content, pageable, total == null ? 0L : total);
+    }
 }
