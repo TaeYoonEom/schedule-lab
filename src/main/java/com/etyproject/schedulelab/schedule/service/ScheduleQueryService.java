@@ -29,6 +29,12 @@ public class ScheduleQueryService {
             LocalDate to,
             Pageable pageable
     ) {
+        if(from != null && to != null && from.isAfter(to)){
+            throw new BusinessException(
+                    ScheduleErrorCode.SCHEDULE_INVALID_DATE_RANGE
+            );
+        }
+
         Page<Schedule> schedules =
                 scheduleSearchRepository.search(type, from, to, pageable);
 
