@@ -26,6 +26,7 @@ public class ScheduleQueryController {
             @RequestParam(name = "type", required = false) ScheduleType type,
             @RequestParam(name = "from", required = false) LocalDate from,
             @RequestParam(name = "to",  required = false) LocalDate to,
+            @RequestParam(name = "companyName", required = false) String companyName,
             Pageable pageable
     ) {
         Page<ScheduleQueryResponse> result =
@@ -33,6 +34,7 @@ public class ScheduleQueryController {
                         type,
                         from,
                         to,
+                        companyName,
                         pageable
                 );
         return ApiResponse.success(

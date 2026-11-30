@@ -24,6 +24,7 @@ public class ScheduleSearchRepository {
             ScheduleType type,
             LocalDate from,
             LocalDate to,
+            String companyName,
             Pageable pageable
     ) {
         BooleanBuilder conditions = new BooleanBuilder(schedule.deletedAt.isNull());
@@ -37,6 +38,10 @@ public class ScheduleSearchRepository {
 
         if(to != null){
             conditions.and(schedule.startDate.loe(to));
+        }
+
+        if(companyName != null && !companyName.isBlank()){
+            conditions.and(schedule.companyName.containsIgnoreCase(companyName.strip()));
         }
 
         List<Schedule> content = queryFactory.selectFrom(schedule)

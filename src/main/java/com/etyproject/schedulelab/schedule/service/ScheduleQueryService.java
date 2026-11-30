@@ -27,6 +27,7 @@ public class ScheduleQueryService {
             ScheduleType type,
             LocalDate from,
             LocalDate to,
+            String companyName,
             Pageable pageable
     ) {
         if(from != null && to != null && from.isAfter(to)){
@@ -36,7 +37,7 @@ public class ScheduleQueryService {
         }
 
         Page<Schedule> schedules =
-                scheduleSearchRepository.search(type, from, to, pageable);
+                scheduleSearchRepository.search(type, from, to, companyName, pageable);
 
         return schedules.map(ScheduleQueryResponse::from);
     }
