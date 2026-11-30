@@ -10,8 +10,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/schedules")
@@ -23,7 +26,24 @@ public class ScheduleQueryController {
     public ResponseEntity<SchedulePageResponse> findAll(
             Pageable pageable
     ) {
-        Page<ScheduleQueryResponse> result = scheduleQueryService.findAll(pageable);
-        return ApiResponse.success(HttpStatus.OK, SchedulePageResponse.from(result));
+        Page<ScheduleQueryResponse> result =
+                scheduleQueryService.findAll(pageable);
+        return ApiResponse.success(
+                HttpStatus.OK,
+                SchedulePageResponse.from(result)
+        );
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ScheduleQueryResponse> findById(
+            @PathVariable UUID id
+    ) {
+        ScheduleQueryResponse result =
+                scheduleQueryService.findById(id);
+
+        return ApiResponse.success(
+                HttpStatus.OK,
+                result
+        );
     }
 }
