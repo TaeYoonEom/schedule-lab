@@ -2,9 +2,9 @@ package com.etyproject.schedulelab.schedule.service;
 
 import com.etyproject.schedulelab.common.error.BusinessException;
 import com.etyproject.schedulelab.schedule.domain.Schedule;
-import com.etyproject.schedulelab.schedule.dto.CreateScheduleRequest;
+import com.etyproject.schedulelab.schedule.dto.command.CreateScheduleRequest;
 import com.etyproject.schedulelab.schedule.exception.ScheduleErrorCode;
-import com.etyproject.schedulelab.schedule.repository.ScheduleRepository;
+import com.etyproject.schedulelab.schedule.repository.ScheduleCommandRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,9 +14,9 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-public class ScheduleService {
+public class ScheduleCommandService {
 
-    private final ScheduleRepository scheduleRepository;
+    private final ScheduleCommandRepository scheduleRepository;
 
     @Transactional
     public UUID create(CreateScheduleRequest request) {

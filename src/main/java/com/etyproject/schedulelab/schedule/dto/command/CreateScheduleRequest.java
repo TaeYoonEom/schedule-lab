@@ -1,4 +1,4 @@
-package com.etyproject.schedulelab.schedule.dto;
+package com.etyproject.schedulelab.schedule.dto.command;
 
 import com.etyproject.schedulelab.schedule.domain.enums.ScheduleType;
 import jakarta.validation.constraints.NotBlank;
