@@ -13,8 +13,8 @@ public record ScheduleQueryResponse(
         String title,
         LocalDate startDate,
         LocalTime startTime,
-        Boolean completed
-
+        Boolean completed,
+        String companyName
 ) {
     public static ScheduleQueryResponse from(
             Schedule schedule
@@ -25,7 +25,8 @@ public record ScheduleQueryResponse(
                 schedule.getTitle(),
                 schedule.getStartDate(),
                 schedule.getStartTime(),
-                schedule.isCompleted()
+                schedule.isCompleted(),
+                schedule.getCompanyName()
         );
     }
 }
