@@ -2,6 +2,7 @@ package com.etyproject.schedulelab.schedule.controller;
 
 import com.etyproject.schedulelab.common.response.ApiResponse;
 import com.etyproject.schedulelab.schedule.domain.enums.ScheduleType;
+import com.etyproject.schedulelab.schedule.dto.query.InterviewFeedbackResponse;
 import com.etyproject.schedulelab.schedule.dto.query.SchedulePageResponse;
 import com.etyproject.schedulelab.schedule.dto.query.ScheduleQueryResponse;
 import com.etyproject.schedulelab.schedule.service.ScheduleQueryService;
@@ -49,6 +50,19 @@ public class ScheduleQueryController {
     ) {
         ScheduleQueryResponse result =
                 scheduleQueryService.findById(id);
+
+        return ApiResponse.success(
+                HttpStatus.OK,
+                result
+        );
+    }
+
+    @GetMapping("/{id}/interview-feedback")
+    public ResponseEntity<InterviewFeedbackResponse> findInterviewFeedback(
+            @PathVariable UUID id
+    ) {
+        InterviewFeedbackResponse result =
+                scheduleQueryService.findInterviewFeedback(id);
 
         return ApiResponse.success(
                 HttpStatus.OK,

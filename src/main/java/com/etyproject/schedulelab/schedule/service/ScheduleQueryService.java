@@ -3,6 +3,7 @@ package com.etyproject.schedulelab.schedule.service;
 import com.etyproject.schedulelab.common.error.BusinessException;
 import com.etyproject.schedulelab.schedule.domain.Schedule;
 import com.etyproject.schedulelab.schedule.domain.enums.ScheduleType;
+import com.etyproject.schedulelab.schedule.dto.query.InterviewFeedbackResponse;
 import com.etyproject.schedulelab.schedule.dto.query.ScheduleQueryResponse;
 import com.etyproject.schedulelab.schedule.exception.ScheduleErrorCode;
 import com.etyproject.schedulelab.schedule.repository.ScheduleQueryRepository;
@@ -50,5 +51,20 @@ public class ScheduleQueryService {
                                 new BusinessException(ScheduleErrorCode.SCHEDULE_NOT_FOUND)
                         );
         return ScheduleQueryResponse.from(schedule);
+    }
+
+    @Transactional(readOnly = true)
+    public InterviewFeedbackResponse findInterviewFeedback(UUID id){
+        Schedule schedule =
+                scheduleQueryRepository.findByIdAndDeletedAtIsNull(id)
+                        .orElseThrow(()->
+                                new BusinessException(ScheduleErrorCode.SCHEDULE_NOT_FOUND)
+                        );
+        if(schedule.getType() != ScheduleType.INTERVIEW){
+            throw new BusinessException(
+                    ScheduleErrorCode.SCHEDULE_INTERVIEW_FEEDBACK_NOT_ALLOWED
+            );
+        }
+        return InterviewFeedbackResponse.from(schedule);
     }
 }

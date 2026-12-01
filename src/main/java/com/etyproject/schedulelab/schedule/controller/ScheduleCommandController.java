@@ -1,9 +1,7 @@
 package com.etyproject.schedulelab.schedule.controller;
 
 import com.etyproject.schedulelab.common.response.ApiResponse;
-import com.etyproject.schedulelab.schedule.dto.command.CreateScheduleRequest;
-import com.etyproject.schedulelab.schedule.dto.command.CreateScheduleResponse;
-import com.etyproject.schedulelab.schedule.dto.command.UpdateScheduleCompletionRequest;
+import com.etyproject.schedulelab.schedule.dto.command.*;
 import com.etyproject.schedulelab.schedule.service.ScheduleCommandService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +36,17 @@ public class ScheduleCommandController {
             ) {
         scheduleService.updateCompletion(id, request.completed());
         return ApiResponse.success(HttpStatus.OK);
+    }
+
+    @PatchMapping("/{id}/interview-feedback")
+    public ResponseEntity<UpdateInterviewFeedbackResponse> updateInterviewFeedback(
+            @PathVariable("id") UUID id,
+            @Valid @RequestBody UpdateInterviewFeedbackRequest request
+            ) {
+        UpdateInterviewFeedbackResponse response =
+                scheduleService.updateInterviewFeedback(id, request.interviewFeedback());
+
+        return ApiResponse.success(HttpStatus.OK, response);
     }
 
     @DeleteMapping("/{id}")

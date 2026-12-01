@@ -38,6 +38,9 @@ public class Schedule {
     private String location;
     private String memo;
 
+    @Column(columnDefinition = "text")
+    private String interviewFeedback;
+
     @Column(nullable = false)
     private boolean completed;
 
@@ -75,6 +78,15 @@ public class Schedule {
 
     public void changeCompletion(boolean completed){
         this.completed = completed;
+    }
+
+    public void updateInterviewFeedback(String interviewFeedback){
+        if(type != ScheduleType.INTERVIEW){
+            throw new BusinessException(
+                    ScheduleErrorCode.SCHEDULE_INTERVIEW_FEEDBACK_NOT_ALLOWED
+            );
+        }
+        this.interviewFeedback = interviewFeedback;
     }
 
     public void markDeleted(Instant deletedAt){
