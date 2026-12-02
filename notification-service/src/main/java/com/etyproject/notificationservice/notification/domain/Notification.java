@@ -2,6 +2,7 @@ package com.etyproject.notificationservice.notification.domain;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
@@ -9,6 +10,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "notifications")
+@Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Notification {
     @Id
