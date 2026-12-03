@@ -2,18 +2,29 @@ package com.etyproject.notificationservice.notification.service;
 
 import com.etyproject.notificationservice.notification.domain.Notification;
 import com.etyproject.notificationservice.notification.event.ScheduleCreatedEvent;
+import com.etyproject.notificationservice.notification.event.ScheduleDeletedEvent;
+import com.etyproject.notificationservice.notification.repository.DeletedScheduleRepository;
 import com.etyproject.notificationservice.notification.repository.NotificationCommandRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class NotificationCommandService {
     private final NotificationCommandRepository notificationCommandRepository;
+    private final DeletedScheduleRepository deletedScheduleRepository;
 
     public void handleScheduleCreated(ScheduleCreatedEvent event) {
         if (!"INTERVIEW".equals(event.type())){
+            return;
+        }
+
+        if(deletedScheduleRepository.existsById(event.scheduleId())){
             return;
         }
 
@@ -30,5 +41,15 @@ public class NotificationCommandService {
                 throw exception;
             }
         }
+    }
+
+    @Transactional
+    public void handleScheduleDeleted(ScheduleDeletedEvent event) {
+        UUID scheduleId = event.scheduleId();
+        Instant deletedAt = Instant.now();
+
+        deletedScheduleRepository.insertIfAbsent(scheduleId, deletedAt);
+
+        notificationCommandRepository.markDeletedByScheduleId(scheduleId, deletedAt);
     }
 }

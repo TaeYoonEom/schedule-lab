@@ -5,6 +5,7 @@ import com.etyproject.schedulelab.schedule.domain.Schedule;
 import com.etyproject.schedulelab.schedule.dto.command.CreateScheduleRequest;
 import com.etyproject.schedulelab.schedule.dto.command.UpdateInterviewFeedbackResponse;
 import com.etyproject.schedulelab.schedule.event.ScheduleCreatedEvent;
+import com.etyproject.schedulelab.schedule.event.ScheduleDeletedEvent;
 import com.etyproject.schedulelab.schedule.exception.ScheduleErrorCode;
 import com.etyproject.schedulelab.schedule.repository.ScheduleCommandRepository;
 import lombok.RequiredArgsConstructor;
@@ -65,6 +66,8 @@ public class ScheduleCommandService {
     public void deleteSchedule(UUID id) {
         Schedule schedule = scheduleRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new BusinessException(ScheduleErrorCode.SCHEDULE_NOT_FOUND));
+
+        applicationEventPublisher.publishEvent(ScheduleDeletedEvent.from(schedule));
         schedule.markDeleted(Instant.now());
     }
 }
