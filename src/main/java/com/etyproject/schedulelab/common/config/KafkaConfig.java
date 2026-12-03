@@ -15,4 +15,12 @@ public class KafkaConfig {
                 .replicas(1) // 	파티션 데이터를 브로커에 저장
                 .build();
     }
+
+    @Bean
+    public NewTopic scheduleDeletedTopic() {
+        return TopicBuilder.name("schedule.deleted")
+                .partitions(1)
+                .replicas(1)
+                .build();
+    }
 }
