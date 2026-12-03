@@ -17,7 +17,7 @@ public class NotificationQueryService {
     @Transactional(readOnly = true)
     public Page<NotificationQueryResponse> findAll(Pageable pageable) {
         Page<Notification> notification =
-                notificationQueryRepository.findAllByOrderByCreatedAtDesc(
+                notificationQueryRepository.findActiveNotification(
                         pageable
                 );
         return notification.map(NotificationQueryResponse::from);
