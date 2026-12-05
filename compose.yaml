@@ -10,6 +10,13 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
 
+  prometheus:
+    image: prom/prometheus:v3.13.6-distroless
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - "./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro"
+
   kafka:
     image: apache/kafka:4.4.0
     ports:
