@@ -7,11 +7,14 @@ import com.etyproject.schedulelab.schedule.dto.command.UpdateInterviewFeedbackRe
 import com.etyproject.schedulelab.schedule.event.ScheduleCreatedEvent;
 import com.etyproject.schedulelab.schedule.event.ScheduleDeletedEvent;
 import com.etyproject.schedulelab.schedule.exception.ScheduleErrorCode;
+import com.etyproject.schedulelab.schedule.outbox.ScheduleOutboxEvent;
+import com.etyproject.schedulelab.schedule.outbox.ScheduleOutboxRepository;
 import com.etyproject.schedulelab.schedule.repository.ScheduleCommandRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -21,6 +24,8 @@ import java.util.UUID;
 public class ScheduleCommandService {
 
     private final ScheduleCommandRepository scheduleRepository;
+    private final ScheduleOutboxRepository scheduleOutboxRepository;
+    private final ObjectMapper objectMapper;
     private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional
@@ -37,7 +42,14 @@ public class ScheduleCommandService {
         );
 
         Schedule saved = scheduleRepository.save(schedule);
-        applicationEventPublisher.publishEvent(ScheduleCreatedEvent.from(saved));
+
+        ScheduleCreatedEvent event = ScheduleCreatedEvent.from(saved);
+        scheduleOutboxRepository.save(new ScheduleOutboxEvent(
+                event.eventId(),
+                event.scheduleId(),
+                "schedule.created",
+                objectMapper.writeValueAsString(event)
+        ));
         return saved.getId();
     }
 
@@ -67,7 +79,14 @@ public class ScheduleCommandService {
         Schedule schedule = scheduleRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new BusinessException(ScheduleErrorCode.SCHEDULE_NOT_FOUND));
 
-        applicationEventPublisher.publishEvent(ScheduleDeletedEvent.from(schedule));
+        ScheduleDeletedEvent event = ScheduleDeletedEvent.from(schedule);
+
+        scheduleOutboxRepository.save(new ScheduleOutboxEvent(
+                event.eventId(),
+                event.scheduleId(),
+                "schedule.deleted",
+                objectMapper.writeValueAsString(event)
+        ));
         schedule.markDeleted(Instant.now());
     }
 }
