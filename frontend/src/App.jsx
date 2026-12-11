@@ -24,7 +24,17 @@ export default function App() {
     loadSchedules();
   }, []);
 
-  function changeCompletion(id, completed) {
+  async function changeCompletion(id, completed) {
+    const response = await fetch(`/schedules/${id}/completion`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ completed}),
+    });
+
+    if (!response.ok) {
+      console.error(`완료 상태 변경 실패 (${response.status})`);
+      return;
+    }
     setSchedules((currentSchedules) =>
       currentSchedules.map((schedule) =>
         schedule.id === id? {...schedule, completed } : schedule
