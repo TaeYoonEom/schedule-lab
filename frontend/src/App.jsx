@@ -4,6 +4,8 @@ export default function App() {
   const [schedules, setSchedules] = useState([]);
   const [title, setTitle] = useState('');
   const [startDate, setStartDate] = useState('');
+  const [type, setType] = useState('');
+  const [company, setCompany] = useState('');
 
   useEffect(() => {
     async function loadSchedules() {
@@ -42,20 +44,36 @@ export default function App() {
     );
   }
 
-  function addSchedule(event) {
+  async function addSchedule(event) {
     event.preventDefault();
 
     const trimmedTitle = title.trim();
     if (!trimmedTitle) return;
 
     const newSchedule = {
-      id: crypto.randomUUID(),
+      type,
       title: trimmedTitle,
       startDate,
-      completed: false,
+      companyName: type === 'INTERVIEW' ? company.trim() : null,
     };
 
-    setSchedules((current) => [...current, newSchedule]);
+    const response = await fetch('/schedules', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newSchedule),
+    });
+
+    if (!response.ok) {
+      console.error(`일정 등록 실패 (${response.status})`);
+      return;
+    }
+
+    const { id } = await response.json();
+
+    setSchedules((current) => [
+      ...current,
+      { ...newSchedule, id, completed: false },
+    ]);
     setTitle('');
   }
 
@@ -64,6 +82,28 @@ export default function App() {
         <h1>내 일정</h1>
 
         <form onSubmit={addSchedule}>
+          <label>
+            일정 유형
+            <select
+                value={type}
+                onChange={(event) => setType(event.currentTarget.value)}
+                required
+              >
+              <option value="">일정 유형을 선택하세요</option>
+              <option value="INTERVIEW">면접</option>
+              <option value="PERSONAL_PLAN">개인 일정</option>
+            </select>
+          </label>
+          {type === 'INTERVIEW' && (
+              <label>
+                회사명
+                <input
+                    value={company}
+                    onChange={(event) => setCompany(event.currentTarget.value)}
+                    required
+                />
+              </label>
+          )}
           <label>
             시작 날짜
             <input
