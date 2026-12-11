@@ -1,14 +1,28 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 
 export default function App() {
-  const [schedules, setSchedules] = useState([
-    { id: 1, title: '백엔드 면접', startDate: '2026-12-10', completed: false },
-    { id: 2, title: '밴드 합주', startDate: '2026-12-12', completed: false },
-    { id: 3, title: '영인이와 데이트', startDate: '2026-12-08', completed: true},
-  ]);
-
+  const [schedules, setSchedules] = useState([]);
   const [title, setTitle] = useState('');
   const [startDate, setStartDate] = useState('');
+
+  useEffect(() => {
+    async function loadSchedules() {
+      try {
+        const response = await fetch('/schedules');
+
+        if (!response.ok) {
+          throw new Error(`일정 조회 실패 (${response.status})`);
+        }
+
+        const data = await response.json();
+        setSchedules(data.content);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    loadSchedules();
+  }, []);
 
   function changeCompletion(id, completed) {
     setSchedules((currentSchedules) =>
