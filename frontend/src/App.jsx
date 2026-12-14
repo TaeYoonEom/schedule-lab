@@ -57,7 +57,7 @@ export default function App() {
       companyName: type === 'INTERVIEW' ? company.trim() : null,
     };
 
-    const response = await fetch('/schedules', {
+    const response = await fetch(`/schedules`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(newSchedule),
@@ -75,6 +75,21 @@ export default function App() {
       { ...newSchedule, id, completed: false },
     ]);
     setTitle('');
+  }
+
+  async function deleteSchedule(id) {
+    const response = await fetch(`/schedules/${id}`, {
+      method: 'DELETE'
+    });
+
+    if(!response.ok) {
+      console.error(`일정 삭제 실패 (${response.status})`);
+      return;
+    }
+
+    setSchedules((currentSchedules) =>
+    currentSchedules.filter((schedule) => schedule.id !== id)
+    );
   }
 
   return (
@@ -136,8 +151,13 @@ export default function App() {
                       }
                   />
                   {schedule.title} · {schedule.startDate} · {schedule.completed ? '완료' : '미완료'}
+
                 </label>
+                <button type="button" onClick={() => deleteSchedule(schedule.id)}>
+                  삭제
+                </button>
               </li>
+
           ))}
         </ul>
       </main>
