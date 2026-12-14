@@ -6,11 +6,29 @@ export default function App() {
   const [startDate, setStartDate] = useState('');
   const [type, setType] = useState('');
   const [company, setCompany] = useState('');
+  const [filterType, setFilterType] = useState('');
+  const [filterFrom, setFilterFrom] = useState('');
+  const [filterTo, setFilterTo] = useState('');
 
   useEffect(() => {
     async function loadSchedules() {
       try {
-        const response = await fetch('/schedules');
+        const params = new URLSearchParams();
+
+        if(filterType) {
+          params.set('type', filterType);
+        }
+
+        if(filterFrom) {
+          params.set('from', filterFrom);
+        }
+
+        if(filterTo) {
+          params.set('to', filterTo);
+        }
+
+        const query = params.toString();
+        const response = await fetch(query ? `/schedules?${query}` : '/schedules');
 
         if (!response.ok) {
           throw new Error(`일정 조회 실패 (${response.status})`);
@@ -24,7 +42,7 @@ export default function App() {
     }
 
     loadSchedules();
-  }, []);
+  }, [filterType, filterFrom, filterTo]);
 
   async function changeCompletion(id, completed) {
     const response = await fetch(`/schedules/${id}/completion`, {
@@ -138,6 +156,32 @@ export default function App() {
           </label>
           <button type="submit">등록</button>
         </form>
+
+        <select
+          value={filterType}
+          onChange={(event) => setFilterType(event.currentTarget.value)}
+          >
+          <option value="">전체</option>
+          <option value="INTERVIEW">면접</option>
+          <option value="PERSONAL_PLAN">개인 일정</option>
+        </select>
+
+        <label>
+          조회 시작일
+          <input
+            type="date"
+            value={filterFrom}
+            onChange={(event) => setFilterFrom(event.currentTarget.value)}
+            />
+        </label>
+        <label>
+          조회 종료일
+          <input
+              type="date"
+              value={filterTo}
+              onChange={(event) => setFilterTo(event.currentTarget.value)}
+          />
+        </label>
 
         <ul>
           {schedules.map((schedule) => (
