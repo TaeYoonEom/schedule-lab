@@ -74,7 +74,7 @@ h2 {
 }
 
 h1 {
-  font-size: 56px;
+  font-size: 40px;
   letter-spacing: -1.68px;
   margin: 32px 0;
   @media (max-width: 1024px) {
@@ -108,4 +108,78 @@ code {
   line-height: 135%;
   padding: 4px 8px;
   background: var(--code-bg);
+}
+
+.schedule-list {
+  max-width: 720px;
+  display: grid;
+  gap: 6px;
+  margin: 28px auto 20px;
+  padding: 0 16px;
+  list-style: none;
+}
+
+.schedule-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7rem 4rem auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--code-bg);
+  text-align: left;
+}
+
+.schedule-form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.schedule-form label {
+  display: flex;
+  gap: 4px;
+  text-align: left;
+}
+
+.schedule-form,
+.schedule-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.schedule-form {
+  margin-bottom: 8px;
+}
+
+.schedule-form label,
+.schedule-filters label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (max-width: 600px) {
+  .schedule-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px 12px;
+  }
+
+  .schedule-row > label {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+  }
+
+  .schedule-form,
+  .schedule-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding-inline: 16px;
+  }
 }

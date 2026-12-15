@@ -121,9 +121,9 @@ export default function App() {
 
   return (
       <main>
-        <h1>내 일정</h1>
+        <h1>내 일정 관리</h1>
 
-        <form onSubmit={addSchedule}>
+        <form className="schedule-form" onSubmit={addSchedule}>
           <label>
             일정 유형
             <select
@@ -166,6 +166,7 @@ export default function App() {
           <button type="submit">등록</button>
         </form>
 
+        <div className="schedule-filters">
         <select
           value={filterType}
           onChange={(event) => {
@@ -213,14 +214,14 @@ export default function App() {
             <option value="desc">날짜 늦은 순</option>
           </select>
         </label>
-
+        </div>
         {hasLoadedSchedules && schedules.length === 0 && (
             <p>조건에 맞는 일정이 존재하지 않습니다.</p>
         )}
 
-        <ul>
+        <ul className="schedule-list">
           {schedules.map((schedule) => (
-              <li key={schedule.id}>
+              <li key={schedule.id} className="schedule-row">
                 <label>
                   <input
                       type="checkbox"
@@ -229,9 +230,13 @@ export default function App() {
                           changeCompletion(schedule.id, event.currentTarget.checked)
                       }
                   />
-                  {schedule.title} · {schedule.startDate} · {schedule.completed ? '완료' : '미완료'}
+                  {schedule.title}
 
                 </label>
+                <span className="schedule-date">{schedule.startDate}</span>
+                <span className="schedule-status">
+                  {schedule.completed ? '완료' : '미완료'}
+                </span>
                 <button type="button" onClick={() => deleteSchedule(schedule.id)}>
                   삭제
                 </button>
