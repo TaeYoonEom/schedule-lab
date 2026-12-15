@@ -4,11 +4,13 @@ import com.etyproject.schedulelab.schedule.domain.QSchedule;
 import com.etyproject.schedulelab.schedule.domain.Schedule;
 import com.etyproject.schedulelab.schedule.domain.enums.ScheduleType;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
@@ -44,9 +46,15 @@ public class ScheduleSearchRepository {
             conditions.and(schedule.companyName.containsIgnoreCase(companyName.strip()));
         }
 
+        Sort.Order requestedSort = pageable.getSort().getOrderFor("startDate");
+
+        OrderSpecifier<LocalDate> dateOrder =
+                requestedSort != null && requestedSort.isDescending()
+                ? schedule.startDate.desc() : schedule.startDate.asc();
+
         List<Schedule> content = queryFactory.selectFrom(schedule)
                 .where(conditions)
-                .orderBy(schedule.startDate.asc(), schedule.id.asc())
+                .orderBy(dateOrder, schedule.id.asc())
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
                 .fetch();

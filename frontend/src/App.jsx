@@ -11,6 +11,7 @@ export default function App() {
   const [filterTo, setFilterTo] = useState('');
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [sortDirection, setSortDirection] = useState('asc');
 
   useEffect(() => {
     async function loadSchedules() {
@@ -30,6 +31,7 @@ export default function App() {
         }
         params.set('page', String(page));
         params.set('size', '10');
+        params.set('sort', `startDate,${sortDirection}`);
 
         const query = params.toString();
         const response = await fetch(query ? `/schedules?${query}` : '/schedules');
@@ -47,7 +49,7 @@ export default function App() {
     }
 
     loadSchedules();
-  }, [filterType, filterFrom, filterTo, page]);
+  }, [filterType, filterFrom, filterTo, page, sortDirection]);
 
   async function changeCompletion(id, completed) {
     const response = await fetch(`/schedules/${id}/completion`, {
@@ -189,6 +191,19 @@ export default function App() {
               value={filterTo}
               onChange={(event) => setFilterTo(event.currentTarget.value)}
           />
+        </label>
+        <label>
+          정렬
+          <select
+             value={sortDirection}
+             onChange={(event) => {
+               setSortDirection(event.currentTarget.value);
+               setPage(0);
+             }}
+             >
+            <option value="asc">날짜 빠른 순</option>
+            <option value="desc">날짜 늦은 순</option>
+          </select>
         </label>
 
         <ul>
