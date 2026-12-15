@@ -12,6 +12,7 @@ export default function App() {
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [sortDirection, setSortDirection] = useState('asc');
+  const [hasLoadedSchedules, setHasLoadedSchedules] = useState(false);
 
   useEffect(() => {
     async function loadSchedules() {
@@ -43,6 +44,7 @@ export default function App() {
         const data = await response.json();
         setSchedules(data.content);
         setTotalPages(data.totalPages);
+        setHasLoadedSchedules(true);
       } catch (error) {
         console.error(error);
       }
@@ -181,7 +183,10 @@ export default function App() {
           <input
             type="date"
             value={filterFrom}
-            onChange={(event) => setFilterFrom(event.currentTarget.value)}
+            onChange={(event) => {
+              setFilterFrom(event.currentTarget.value);
+              setPage(0);
+            }}
             />
         </label>
         <label>
@@ -189,7 +194,10 @@ export default function App() {
           <input
               type="date"
               value={filterTo}
-              onChange={(event) => setFilterTo(event.currentTarget.value)}
+              onChange={(event) => {
+                setFilterTo(event.currentTarget.value);
+                setPage(0);
+              }}
           />
         </label>
         <label>
@@ -205,6 +213,10 @@ export default function App() {
             <option value="desc">날짜 늦은 순</option>
           </select>
         </label>
+
+        {hasLoadedSchedules && schedules.length === 0 && (
+            <p>조건에 맞는 일정이 존재하지 않습니다.</p>
+        )}
 
         <ul>
           {schedules.map((schedule) => (
