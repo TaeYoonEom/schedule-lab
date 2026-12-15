@@ -9,6 +9,8 @@ export default function App() {
   const [filterType, setFilterType] = useState('');
   const [filterFrom, setFilterFrom] = useState('');
   const [filterTo, setFilterTo] = useState('');
+  const [page, setPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
 
   useEffect(() => {
     async function loadSchedules() {
@@ -26,6 +28,8 @@ export default function App() {
         if(filterTo) {
           params.set('to', filterTo);
         }
+        params.set('page', String(page));
+        params.set('size', '10');
 
         const query = params.toString();
         const response = await fetch(query ? `/schedules?${query}` : '/schedules');
@@ -36,13 +40,14 @@ export default function App() {
 
         const data = await response.json();
         setSchedules(data.content);
+        setTotalPages(data.totalPages);
       } catch (error) {
         console.error(error);
       }
     }
 
     loadSchedules();
-  }, [filterType, filterFrom, filterTo]);
+  }, [filterType, filterFrom, filterTo, page]);
 
   async function changeCompletion(id, completed) {
     const response = await fetch(`/schedules/${id}/completion`, {
@@ -159,7 +164,10 @@ export default function App() {
 
         <select
           value={filterType}
-          onChange={(event) => setFilterType(event.currentTarget.value)}
+          onChange={(event) => {
+            setFilterType(event.currentTarget.value);
+            setPage(0);
+          }}
           >
           <option value="">전체</option>
           <option value="INTERVIEW">면접</option>
@@ -204,6 +212,20 @@ export default function App() {
 
           ))}
         </ul>
+        <button
+            type="button"
+            disabled={page === 0}
+            onClick={() => setPage((current) => current - 1)}
+        >
+          이전
+        </button>
+        <button
+            type="button"
+            disabled={page + 1 >= totalPages}
+            onClick={() => setPage((current) => current + 1)}
+        >
+          다음
+        </button>
       </main>
   );
 }
