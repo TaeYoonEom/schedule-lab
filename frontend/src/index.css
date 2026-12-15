@@ -164,6 +164,23 @@ code {
   align-items: center;
   gap: 6px;
 }
+
+.schedule-status {
+  justify-self: start;
+  min-width: 3.5rem;
+  box-sizing: border-box;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.schedule-row--completed {
+  background: #7f9fbe;
+  border-color: #94b0cc;
+  color: #14283c;
+}
+
 @media (max-width: 600px) {
   .schedule-row {
     grid-template-columns: minmax(0, 1fr) auto auto;
@@ -182,4 +199,19 @@ code {
     gap: 8px;
     padding-inline: 16px;
   }
+}
+
+.schedule-empty {
+  margin: 28px 16px 20px;
+}
+
+.schedule-list:empty {
+  display: none;
+}
+
+.schedule-pagination {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 24px;
 }

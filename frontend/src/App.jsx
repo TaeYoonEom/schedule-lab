@@ -216,12 +216,15 @@ export default function App() {
         </label>
         </div>
         {hasLoadedSchedules && schedules.length === 0 && (
-            <p>조건에 맞는 일정이 존재하지 않습니다.</p>
+            <p className="schedule-empty">조건에 맞는 일정이 존재하지 않습니다.</p>
         )}
 
         <ul className="schedule-list">
           {schedules.map((schedule) => (
-              <li key={schedule.id} className="schedule-row">
+              <li
+                  key={schedule.id}
+                  className={schedule.completed ? 'schedule-row schedule-row--completed' : 'schedule-row'}
+              >
                 <label>
                   <input
                       type="checkbox"
