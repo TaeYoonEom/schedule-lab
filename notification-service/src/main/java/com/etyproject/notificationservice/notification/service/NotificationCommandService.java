@@ -4,6 +4,7 @@ import com.etyproject.notificationservice.notification.domain.Notification;
 import com.etyproject.notificationservice.notification.event.ScheduleCreatedEvent;
 import com.etyproject.notificationservice.notification.event.ScheduleDeletedEvent;
 import com.etyproject.notificationservice.notification.repository.DeletedScheduleRepository;
+import com.etyproject.notificationservice.notification.repository.InterviewReminderRepository;
 import com.etyproject.notificationservice.notification.repository.NotificationCommandRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.UUID;
 
 @Service
@@ -18,6 +20,7 @@ import java.util.UUID;
 public class NotificationCommandService {
     private final NotificationCommandRepository notificationCommandRepository;
     private final DeletedScheduleRepository deletedScheduleRepository;
+    private final InterviewReminderRepository interviewReminderRepository;
 
     public void handleScheduleCreated(ScheduleCreatedEvent event) {
         if (!"INTERVIEW".equals(event.type())){
@@ -41,6 +44,17 @@ public class NotificationCommandService {
                 throw exception;
             }
         }
+        if(event.startDate() == null) {
+            return;
+        }
+
+        Instant reminderAt = event.startDate()
+                .minusDays(1)
+                .atTime(9, 0)
+                .atZone(ZoneId.of("Asia/Seoul"))
+                .toInstant();
+
+        interviewReminderRepository.insertIfAbsent(event.scheduleId(), reminderAt);
     }
 
     @Transactional
