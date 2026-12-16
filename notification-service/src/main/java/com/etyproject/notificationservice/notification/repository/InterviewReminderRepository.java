@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 public interface InterviewReminderRepository extends JpaRepository<InterviewReminder, UUID> {
@@ -22,5 +23,9 @@ public interface InterviewReminderRepository extends JpaRepository<InterviewRemi
     int insertIfAbsent(
             @Param("scheduleId") UUID scheduleId,
             @Param("reminderAt") Instant reminderAt
+    );
+
+    List<InterviewReminder> findByReminderAtLessThanEqualAndPublishedAtIsNullOrderByReminderAtAsc(
+            Instant now
     );
 }

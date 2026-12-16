@@ -22,5 +22,6 @@ public class InterviewReminder {
     @Column(name = "reminder_at", nullable = false)
     private Instant reminderAt; // 리마인더 예약 시각
 
-
+    @Column(name = "published_at")
+    private Instant publishedAt; // 작업 메시지 수신 시각
 }
