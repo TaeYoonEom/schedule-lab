@@ -25,9 +25,19 @@ public interface InterviewReminderRepository extends JpaRepository<InterviewRemi
             @Param("reminderAt") Instant reminderAt
     );
 
-    List<InterviewReminder> findByReminderAtLessThanEqualAndPublishedAtIsNullOrderByReminderAtAsc(
-            Instant now
-    );
+    @Query("""
+        select r
+        from InterviewReminder r
+        where r.reminderAt <= :now
+          and r.publishedAt is null
+          and not exists (
+              select d.scheduleId
+              from DeletedSchedule d
+              where d.scheduleId = r.scheduleId
+          )
+        order by r.reminderAt asc
+        """)
+    List<InterviewReminder> findDueReminders(@Param("now") Instant now);
 
     @Transactional
     @Modifying

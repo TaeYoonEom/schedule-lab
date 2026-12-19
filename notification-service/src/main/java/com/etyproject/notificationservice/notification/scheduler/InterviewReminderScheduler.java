@@ -26,8 +26,7 @@ public class InterviewReminderScheduler {
     @Scheduled(fixedDelay = 10_000)
     public void pollDueReminders(){
         List<InterviewReminder> dueReminders =
-                interviewReminderRepository.findByReminderAtLessThanEqualAndPublishedAtIsNullOrderByReminderAtAsc(
-                Instant.now()
+                interviewReminderRepository.findDueReminders(Instant.now()
         );
         log.info("발행할 면접 리마인더 {} 건", dueReminders.size());
 
