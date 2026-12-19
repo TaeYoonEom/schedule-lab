@@ -55,4 +55,16 @@ public class Notification {
                 Instant.now()
         );
     }
+
+    public static Notification interviewReminder(
+            UUID eventId,
+            UUID scheduleId
+    ) {
+        return new Notification(
+                eventId,
+                scheduleId,
+                "면접 일정을 확인해주세요.",
+                Instant.now()
+        );
+    }
 }
