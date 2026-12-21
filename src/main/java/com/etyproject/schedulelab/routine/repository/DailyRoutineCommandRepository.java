@@ -5,6 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.UUID;
 
-public interface DailyRoutineRepository extends JpaRepository<DailyRoutine, UUID> {
-    
+public interface DailyRoutineCommandRepository extends JpaRepository<DailyRoutine, UUID> {
+
 }
