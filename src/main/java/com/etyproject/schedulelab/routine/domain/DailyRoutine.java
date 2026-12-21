@@ -3,6 +3,7 @@ package com.etyproject.schedulelab.routine.domain;
 import com.etyproject.schedulelab.common.error.BusinessException;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
@@ -12,6 +13,7 @@ import static com.etyproject.schedulelab.routine.exception.DailyRoutineErrorCode
 
 @Entity
 @Table(name = "daily_routines")
+@Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class DailyRoutine {
     @Id
