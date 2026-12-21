@@ -3,6 +3,7 @@ package com.etyproject.schedulelab.routine.controller;
 import com.etyproject.schedulelab.common.response.ApiResponse;
 import com.etyproject.schedulelab.routine.dto.query.DailyRoutinePageResponse;
 import com.etyproject.schedulelab.routine.dto.query.DailyRoutineQueryResponse;
+import com.etyproject.schedulelab.routine.dto.query.DailyRoutineTodayResponse;
 import com.etyproject.schedulelab.routine.service.DailyRoutineQueryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -23,15 +24,19 @@ public class DailyRoutineQueryController {
     private final DailyRoutineQueryService dailyRoutineQueryService;
 
     @GetMapping("/today")
-    public ResponseEntity<DailyRoutinePageResponse> findToday(Pageable pageable) {
-        Page<DailyRoutineQueryResponse> result =
+    public ResponseEntity<DailyRoutinePageResponse<DailyRoutineTodayResponse>> findToday(
+            Pageable pageable
+    ) {
+        Page<DailyRoutineTodayResponse> result =
                 dailyRoutineQueryService.findToday(pageable);
 
         return ApiResponse.success(HttpStatus.OK, DailyRoutinePageResponse.from(result));
     }
 
     @GetMapping
-    public ResponseEntity<DailyRoutinePageResponse> findAll(Pageable pageable) {
+    public ResponseEntity<DailyRoutinePageResponse<DailyRoutineQueryResponse>> findAll(
+            Pageable pageable
+    ) {
         Page<DailyRoutineQueryResponse> result =
                 dailyRoutineQueryService.findAll(pageable);
 
