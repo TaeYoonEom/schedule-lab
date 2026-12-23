@@ -3,15 +3,13 @@ package com.etyproject.schedulelab.routine.controller;
 import com.etyproject.schedulelab.common.response.ApiResponse;
 import com.etyproject.schedulelab.routine.dto.command.CreateDailyRoutineRequest;
 import com.etyproject.schedulelab.routine.dto.command.CreateDailyRoutineResponse;
+import com.etyproject.schedulelab.routine.dto.command.UpdateDailyRoutineCompletionRequest;
 import com.etyproject.schedulelab.routine.service.DailyRoutineCommandService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
@@ -31,5 +29,18 @@ public class DailyRoutineCommandController {
                 HttpStatus.CREATED,
                 new CreateDailyRoutineResponse(id)
         );
+    }
+
+    @PatchMapping("/{id}/completion")
+    public ResponseEntity<Void> update(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateDailyRoutineCompletionRequest request
+    ) {
+        dailyRoutineCommandService.updateCompletion(
+                id,
+                request.completed()
+        );
+
+        return ApiResponse.success(HttpStatus.NO_CONTENT);
     }
 }
