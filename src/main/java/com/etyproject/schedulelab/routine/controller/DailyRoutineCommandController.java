@@ -4,6 +4,7 @@ import com.etyproject.schedulelab.common.response.ApiResponse;
 import com.etyproject.schedulelab.routine.dto.command.CreateDailyRoutineRequest;
 import com.etyproject.schedulelab.routine.dto.command.CreateDailyRoutineResponse;
 import com.etyproject.schedulelab.routine.dto.command.UpdateDailyRoutineCompletionRequest;
+import com.etyproject.schedulelab.routine.dto.command.UpdateDailyRoutineEnabledRequest;
 import com.etyproject.schedulelab.routine.service.DailyRoutineCommandService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +40,19 @@ public class DailyRoutineCommandController {
         dailyRoutineCommandService.updateCompletion(
                 id,
                 request.completed()
+        );
+
+        return ApiResponse.success(HttpStatus.NO_CONTENT);
+    }
+
+    @PatchMapping("/{id}/enabled")
+    public ResponseEntity<Void> updateEnabled(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateDailyRoutineEnabledRequest request
+    ) {
+        dailyRoutineCommandService.updateEnabled(
+                id,
+                request.enabled()
         );
 
         return ApiResponse.success(HttpStatus.NO_CONTENT);

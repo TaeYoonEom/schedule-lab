@@ -56,6 +56,16 @@ public class DailyRoutineCommandService {
                             today
                     );
         }
+    }
 
+    @Transactional
+    public void updateEnabled(UUID id, boolean enabled) {
+        DailyRoutine dailyRoutine =
+                dailyRoutineCommandRepository.findById(id)
+                        .orElseThrow(() -> new BusinessException(
+                                DailyRoutineErrorCode.ROUTINE_NOT_FOUND
+                            )
+                        );
+        dailyRoutine.changeEnabled(enabled);
     }
 }
