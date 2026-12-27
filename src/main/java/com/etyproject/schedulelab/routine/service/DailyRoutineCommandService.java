@@ -68,4 +68,11 @@ public class DailyRoutineCommandService {
                         );
         dailyRoutine.changeEnabled(enabled);
     }
+
+    @Transactional
+    public int disableExpiredRoutines() {
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
+
+        return dailyRoutineCommandRepository.disableExpired(today);
+    }
 }
