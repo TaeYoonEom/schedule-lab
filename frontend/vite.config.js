@@ -7,6 +7,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/schedules': 'http://localhost:8080',
+      '/routines': 'http://localhost:8080',
     },
   },
 })
