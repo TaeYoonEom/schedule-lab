@@ -15,13 +15,13 @@ import java.util.UUID;
 @RequestMapping("/schedules")
 @RequiredArgsConstructor
 public class ScheduleCommandController {
-    private final ScheduleCommandService scheduleService;
+    private final ScheduleCommandService scheduleCommandService;
 
     @PostMapping
     public ResponseEntity<CreateScheduleResponse> create(
             @Valid @RequestBody CreateScheduleRequest request
     ){
-        UUID id = scheduleService.create(request);
+        UUID id = scheduleCommandService.create(request);
 
         return ApiResponse.success(
                 HttpStatus.CREATED,
@@ -34,7 +34,7 @@ public class ScheduleCommandController {
             @PathVariable("id") UUID id,
             @Valid @RequestBody UpdateScheduleCompletionRequest request
             ) {
-        scheduleService.updateCompletion(id, request.completed());
+        scheduleCommandService.updateCompletion(id, request.completed());
         return ApiResponse.success(HttpStatus.OK);
     }
 
@@ -44,7 +44,7 @@ public class ScheduleCommandController {
             @Valid @RequestBody UpdateInterviewFeedbackRequest request
             ) {
         UpdateInterviewFeedbackResponse response =
-                scheduleService.updateInterviewFeedback(id, request.interviewFeedback());
+                scheduleCommandService.updateInterviewFeedback(id, request.interviewFeedback());
 
         return ApiResponse.success(HttpStatus.OK, response);
     }
@@ -53,7 +53,7 @@ public class ScheduleCommandController {
     public ResponseEntity<Void> deleteSchedule(
             @PathVariable("id") UUID id
     ) {
-        scheduleService.deleteSchedule(id);
+        scheduleCommandService.deleteSchedule(id);
         return ApiResponse.success(HttpStatus.NO_CONTENT);
     }
 }

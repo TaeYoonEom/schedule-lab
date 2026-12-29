@@ -1,4 +1,6 @@
-import {useEffect, useState} from 'react';
+import { useEffect, useState } from 'react';
+import TodayRoutineList from './components/TodayRoutineList.jsx';
+import './App.css';
 
 export default function App() {
   const [schedules, setSchedules] = useState([]);
@@ -122,6 +124,10 @@ export default function App() {
   return (
       <main>
         <h1>내 일정 관리</h1>
+
+        <div className="dashboard">
+          <section className="schedule-panel">
+
 
         <form className="schedule-form" onSubmit={addSchedule}>
           <label>
@@ -261,6 +267,10 @@ export default function App() {
         >
           다음
         </button>
+          </section>
+
+          <TodayRoutineList />
+        </div>
       </main>
   );
 }

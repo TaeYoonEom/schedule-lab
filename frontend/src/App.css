@@ -182,3 +182,30 @@
     border-right-color: var(--border);
   }
 }
+
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  align-items: start;
+  gap: 24px;
+  padding: 0 16px 32px;
+}
+
+.routine-panel {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--code-bg);
+  text-align: left;
+}
+
+.routine-panel h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+@media (max-width: 1024px) {
+  .dashboard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
