@@ -7,6 +7,7 @@ export default function TodayRoutineList() {
     const [showPeriod, setShowPeriod] = useState(false);
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
+    const [managedRoutines, setManagedRoutines] = useState([]);
 
     const loadRoutines = useCallback(async () => {
         try {
@@ -36,10 +37,34 @@ export default function TodayRoutineList() {
         }
     }, [])
 
+    const loadManagedRoutines = useCallback(async () => {
+        try {
+            const response = await fetch(`/routines?page=0&size=20`);
+
+            if(!response.ok) {
+                throw new Error(`루틴 조회 실패 (${response.status})`);
+            }
+
+            const data = await response.json();
+            setManagedRoutines(data.content);
+
+        } catch (error) {
+            console.log(error);
+        }
+
+    }, []);
+
     useEffect(() => {
         loadRoutines();
 
     }, [loadRoutines]);
+
+    useEffect(() => {
+        if (!showManager) return;
+
+        loadManagedRoutines();
+
+    }, [showManager, loadManagedRoutines]);
 
     async function changeRoutineCompletion(id, completed) {
         try{
@@ -61,6 +86,26 @@ export default function TodayRoutineList() {
         } catch (error) {
             console.log(error);
         }
+    }
+
+    async function changeRoutineEnabled(id, enabled) {
+        try {
+            const response = await fetch(`/routines/${id}/enabled`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify( {enabled}),
+            });
+
+            if(!response.ok) {
+                throw new Error(`루틴 활성 상태 변경 실패 (${response.status})`);
+            }
+
+            await Promise.all([loadRoutines(), loadManagedRoutines()]);
+
+        } catch (error) {
+            console.log(error);
+        }
+
     }
 
     async function addRoutine(event) {
@@ -108,47 +153,67 @@ export default function TodayRoutineList() {
             />
 
             {showManager && (
-                <form onSubmit={addRoutine}>
-                    <label>
-                        루틴 제목
+                <div>
+                    <form onSubmit={addRoutine}>
+                        <label>
+                            루틴 제목
+                            <input
+                                type="text"
+                                value={routineTitle}
+                                onChange={(event) => setRoutineTitle(event.currentTarget.value)}
+                                required
+                            />
+                        </label>
                         <input
-                            type="text"
-                            value={routineTitle}
-                            onChange={(event) => setRoutineTitle(event.currentTarget.value)}
-                            required
+                            type="button"
+                            value="기간 설정"
+                            onClick={() => setShowPeriod((current) => !current)}
                         />
-                    </label>
-                    <input
-                        type="button"
-                        value="기간 설정"
-                        onClick={() => setShowPeriod((current) => !current)}
-                    />
 
-                    {showPeriod && (
-                        <div className="routine-period">
-                            <label>
-                                시작일
-                                <input
-                                    type="date"
-                                    value={startDate}
-                                    onChange={(event) => setStartDate(event.currentTarget.value)}
-                                />
-                            </label>
+                        {showPeriod && (
+                            <div className="routine-period">
+                                <label>
+                                    시작일
+                                    <input
+                                        type="date"
+                                        value={startDate}
+                                        onChange={(event) => setStartDate(event.currentTarget.value)}
+                                    />
+                                </label>
 
-                            <label>
-                                종료일
-                                <input
-                                    type="date"
-                                    value={endDate}
-                                    onChange={(event) => setEndDate(event.currentTarget.value)}
-                                />
-                            </label>
-                        </div>
-                    )}
+                                <label>
+                                    종료일
+                                    <input
+                                        type="date"
+                                        value={endDate}
+                                        onChange={(event) => setEndDate(event.currentTarget.value)}
+                                    />
+                                </label>
+                            </div>
+                        )}
 
-                    <button type="submit">등록</button>
-                </form>
+                        <button type="submit">등록</button>
+                    </form>
+
+                    <h3>전체 루틴</h3>
+                    <ul className="routine-manager-list">
+                        {managedRoutines.map((routine) => (
+                            <li key={routine.id}>
+                                {routine.title} · {routine.enabled ? '활성' : '비활성'}
+
+                                <button
+                                    type="button"
+                                    onClick={() => changeRoutineEnabled(routine.id, !routine.enabled)}
+                                >
+                                    {routine.enabled ? '끄기' : '켜기'}
+                                </button>
+                            </li>
+                    ))}
+                    </ul>
+                </div>
+
             )}
+            {showManager && <h3>오늘의 체크리스트</h3>}
             <ul>
                 {routines.map((routine) => (
                     <li key={routine.id}>
