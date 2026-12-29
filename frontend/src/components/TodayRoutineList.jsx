@@ -6,14 +6,27 @@ export default function TodayRoutineList() {
     useEffect(() => {
         async function loadRoutines() {
             try {
-                const response = await fetch('/routines/today');
+                const response = await fetch('/routines/today?page=0&size=20');
 
                 if(!response.ok) {
                     throw new Error(`오늘의 루틴 조회 실패 (${response.status})`);
                 }
 
                 const data = await response.json();
-                setRoutines(data.content);
+                const allRoutines = [...data.content];
+
+                for(let page = 1; page < data.totalPages; page++) {
+                    const nextResponse = await fetch(`/routines/today?page=${page}&size=20`);
+
+                    if(!nextResponse.ok) {
+                        throw new Error(`루틴 목록 조회 실패 (${nextResponse.status})`);
+                    }
+
+                    const nextData = await nextResponse.json();
+                    allRoutines.push(...nextData.content);
+                }
+
+                setRoutines(allRoutines);
             } catch (error) {
                 console.log(error);
             }
@@ -45,11 +58,12 @@ export default function TodayRoutineList() {
         }
     }
 
+    const completedCount = routines.filter((routine) => routine.completed).length;
 
 
     return (
         <section className="routine-panel">
-            <h2>오늘의 루틴</h2>
+            <h2>오늘의 루틴 · 완료 {completedCount}/{routines.length}</h2>
             <ul>
                 {routines.map((routine) => (
                     <li key={routine.id}>
