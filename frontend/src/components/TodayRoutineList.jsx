@@ -39,14 +39,28 @@ export default function TodayRoutineList() {
 
     const loadManagedRoutines = useCallback(async () => {
         try {
-            const response = await fetch(`/routines?page=0&size=20`);
+            const size = 20;
+            const response = await fetch(`/routines?page=0&size=${size}&sort=id,asc`);
 
             if(!response.ok) {
                 throw new Error(`루틴 조회 실패 (${response.status})`);
             }
 
             const data = await response.json();
-            setManagedRoutines(data.content);
+            const allRoutines = [...data.content];
+
+            for (let page = 1; page < data.totalPages; page++) {
+                const nextResponse = await fetch(`/routines?page=${page}&size=${size}&sort=id,asc`);
+
+                if(!nextResponse.ok) {
+                    throw new Error(`루틴 관리 목록 조회 실패 (${response.status})`);
+                }
+
+                const nextData = await nextResponse.json();
+                allRoutines.push(...nextData.content);
+            }
+
+            setManagedRoutines(allRoutines);
 
         } catch (error) {
             console.log(error);
@@ -150,7 +164,7 @@ export default function TodayRoutineList() {
             setStartDate('');
             setEndDate('');
             setShowPeriod(false);
-            await loadRoutines();
+            await Promise.all([loadRoutines(), loadManagedRoutines()]);
 
         } catch (error) {
             console.log(error);
