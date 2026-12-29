@@ -4,6 +4,9 @@ export default function TodayRoutineList() {
     const [routines, setRoutines] = useState([]);
     const [showManager, setShowManager] = useState(false);
     const [routineTitle, setRoutineTitle] = useState('');
+    const [showPeriod, setShowPeriod] = useState(false);
+    const [startDate, setStartDate] = useState('');
+    const [endDate, setEndDate] = useState('');
 
     const loadRoutines = useCallback(async () => {
         try {
@@ -71,7 +74,10 @@ export default function TodayRoutineList() {
             const response = await fetch(`/routines`,{
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({title})
+                body: JSON.stringify({
+                    title,
+                    startDate:showPeriod && startDate ? startDate : null,
+                    endDate:showPeriod && endDate ? endDate : null})
                 }
             )
             if(!response.ok) {
@@ -79,6 +85,9 @@ export default function TodayRoutineList() {
             }
 
             setRoutineTitle('');
+            setStartDate('');
+            setEndDate('');
+            setShowPeriod(false);
             await loadRoutines();
 
         } catch (error) {
@@ -109,6 +118,34 @@ export default function TodayRoutineList() {
                             required
                         />
                     </label>
+                    <input
+                        type="button"
+                        value="기간 설정"
+                        onClick={() => setShowPeriod((current) => !current)}
+                    />
+
+                    {showPeriod && (
+                        <div className="routine-period">
+                            <label>
+                                시작일
+                                <input
+                                    type="date"
+                                    value={startDate}
+                                    onChange={(event) => setStartDate(event.currentTarget.value)}
+                                />
+                            </label>
+
+                            <label>
+                                종료일
+                                <input
+                                    type="date"
+                                    value={endDate}
+                                    onChange={(event) => setEndDate(event.currentTarget.value)}
+                                />
+                            </label>
+                        </div>
+                    )}
+
                     <button type="submit">등록</button>
                 </form>
             )}
