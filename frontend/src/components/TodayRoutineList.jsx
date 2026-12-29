@@ -1,40 +1,42 @@
-import {useEffect, useState} from 'react';
+import {useCallback, useEffect, useState} from 'react';
 
 export default function TodayRoutineList() {
     const [routines, setRoutines] = useState([]);
+    const [showManager, setShowManager] = useState(false);
+    const [routineTitle, setRoutineTitle] = useState('');
+
+    const loadRoutines = useCallback(async () => {
+        try {
+            const response = await fetch('/routines/today?page=0&size=20');
+
+            if(!response.ok) {
+                throw new Error(`오늘의 루틴 조회 실패 (${response.status})`);
+            }
+
+            const data = await response.json();
+            const allRoutines = [...data.content];
+
+            for(let page = 1; page < data.totalPages; page++) {
+                const nextResponse = await fetch(`/routines/today?page=${page}&size=20`);
+
+                if(!nextResponse.ok) {
+                    throw new Error(`루틴 목록 조회 실패 (${nextResponse.status})`);
+                }
+
+                const nextData = await nextResponse.json();
+                allRoutines.push(...nextData.content);
+            }
+
+            setRoutines(allRoutines);
+        } catch (error) {
+            console.log(error);
+        }
+    }, [])
 
     useEffect(() => {
-        async function loadRoutines() {
-            try {
-                const response = await fetch('/routines/today?page=0&size=20');
-
-                if(!response.ok) {
-                    throw new Error(`오늘의 루틴 조회 실패 (${response.status})`);
-                }
-
-                const data = await response.json();
-                const allRoutines = [...data.content];
-
-                for(let page = 1; page < data.totalPages; page++) {
-                    const nextResponse = await fetch(`/routines/today?page=${page}&size=20`);
-
-                    if(!nextResponse.ok) {
-                        throw new Error(`루틴 목록 조회 실패 (${nextResponse.status})`);
-                    }
-
-                    const nextData = await nextResponse.json();
-                    allRoutines.push(...nextData.content);
-                }
-
-                setRoutines(allRoutines);
-            } catch (error) {
-                console.log(error);
-            }
-        }
-
         loadRoutines();
 
-    }, []);
+    }, [loadRoutines]);
 
     async function changeRoutineCompletion(id, completed) {
         try{
@@ -58,12 +60,58 @@ export default function TodayRoutineList() {
         }
     }
 
+    async function addRoutine(event) {
+        event.preventDefault();
+        const title = routineTitle.trim();
+
+        if(!title) {
+            return;
+        }
+        try {
+            const response = await fetch(`/routines`,{
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({title})
+                }
+            )
+            if(!response.ok) {
+                throw new Error(`루틴 등록 실패 (${response.status})`);
+            }
+
+            setRoutineTitle('');
+            await loadRoutines();
+
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
     const completedCount = routines.filter((routine) => routine.completed).length;
 
 
     return (
         <section className="routine-panel">
             <h2>오늘의 루틴 · 완료 {completedCount}/{routines.length}</h2>
+            <input
+                type="button"
+                value="루틴 추가·관리"
+                onClick={() => setShowManager((current) => !current)}
+            />
+
+            {showManager && (
+                <form onSubmit={addRoutine}>
+                    <label>
+                        루틴 제목
+                        <input
+                            type="text"
+                            value={routineTitle}
+                            onChange={(event) => setRoutineTitle(event.currentTarget.value)}
+                            required
+                        />
+                    </label>
+                    <button type="submit">등록</button>
+                </form>
+            )}
             <ul>
                 {routines.map((routine) => (
                     <li key={routine.id}>
