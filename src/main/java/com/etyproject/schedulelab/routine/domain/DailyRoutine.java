@@ -6,6 +6,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -29,6 +30,9 @@ public class DailyRoutine {
     private LocalDate startDate;
     private LocalDate endDate;
 
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
     public DailyRoutine(
             String title,
             LocalDate startDate,
@@ -45,5 +49,9 @@ public class DailyRoutine {
 
     public void changeEnabled(boolean enabled) {
         this.enabled = enabled;
+    }
+
+    public void markDeleted(Instant deletedAt) {
+        this.deletedAt = deletedAt;
     }
 }

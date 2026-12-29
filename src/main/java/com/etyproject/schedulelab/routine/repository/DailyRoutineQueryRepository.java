@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface DailyRoutineQueryRepository extends JpaRepository<DailyRoutine, UUID> {
@@ -16,7 +17,12 @@ public interface DailyRoutineQueryRepository extends JpaRepository<DailyRoutine,
         where r.enabled = true
             and (r.startDate is null or r.startDate <= :date)
             and (r.endDate is null or r.endDate >= :date)
+            and (r.deletedAt is null)
         order by r.title asc, r.id asc
     """)
     Page<DailyRoutine> findActiveOn(@Param("date") LocalDate date, Pageable pageable);
+
+    Page<DailyRoutine> findAllByDeletedAtIsNull(Pageable pageable);
+
+    Optional<DailyRoutine> findByIdAndDeletedAtIsNull(UUID id);
 }

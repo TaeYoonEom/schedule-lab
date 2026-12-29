@@ -57,4 +57,13 @@ public class DailyRoutineCommandController {
 
         return ApiResponse.success(HttpStatus.NO_CONTENT);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(
+            @PathVariable UUID id
+    ) {
+        dailyRoutineCommandService.delete(id);
+
+        return ApiResponse.success(HttpStatus.NO_CONTENT);
+    }
 }

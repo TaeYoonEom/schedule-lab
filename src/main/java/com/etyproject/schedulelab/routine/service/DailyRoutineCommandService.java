@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.UUID;
@@ -35,7 +36,7 @@ public class DailyRoutineCommandService {
     @Transactional
     public void updateCompletion(UUID id, boolean completed) {
         DailyRoutine dailyRoutine =
-                dailyRoutineCommandRepository.findById(id)
+                dailyRoutineCommandRepository.findByIdAndDeletedAtIsNull(id)
                         .orElseThrow(() -> new BusinessException(
                                 DailyRoutineErrorCode.ROUTINE_NOT_FOUND
                             )
@@ -61,7 +62,7 @@ public class DailyRoutineCommandService {
     @Transactional
     public void updateEnabled(UUID id, boolean enabled) {
         DailyRoutine dailyRoutine =
-                dailyRoutineCommandRepository.findById(id)
+                dailyRoutineCommandRepository.findByIdAndDeletedAtIsNull(id)
                         .orElseThrow(() -> new BusinessException(
                                 DailyRoutineErrorCode.ROUTINE_NOT_FOUND
                             )
@@ -74,5 +75,16 @@ public class DailyRoutineCommandService {
         LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
 
         return dailyRoutineCommandRepository.disableExpired(today);
+    }
+
+    @Transactional
+    public void delete(UUID id) {
+        DailyRoutine dailyRoutine =
+                dailyRoutineCommandRepository.findByIdAndDeletedAtIsNull(id)
+                        .orElseThrow(() -> new BusinessException(
+                                DailyRoutineErrorCode.ROUTINE_NOT_FOUND
+                            )
+                        );
+        dailyRoutine.markDeleted(Instant.now());
     }
 }

@@ -52,7 +52,7 @@ public class DailyRoutineQueryService {
     @Transactional(readOnly = true)
     public Page<DailyRoutineQueryResponse> findAll(Pageable pageable) {
         Page<DailyRoutine> routines =
-                dailyRoutineQueryRepository.findAll(pageable);
+                dailyRoutineQueryRepository.findAllByDeletedAtIsNull(pageable);
 
         return routines.map(DailyRoutineQueryResponse::from);
     }
@@ -60,7 +60,7 @@ public class DailyRoutineQueryService {
     @Transactional(readOnly = true)
     public DailyRoutineQueryResponse findById(UUID id) {
         DailyRoutine dailyRoutine =
-                dailyRoutineQueryRepository.findById(id)
+                dailyRoutineQueryRepository.findByIdAndDeletedAtIsNull(id)
                         .orElseThrow(() -> new BusinessException(
                                 DailyRoutineErrorCode.ROUTINE_NOT_FOUND
                             )
