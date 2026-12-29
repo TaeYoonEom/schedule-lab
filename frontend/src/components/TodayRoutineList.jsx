@@ -108,6 +108,23 @@ export default function TodayRoutineList() {
 
     }
 
+    async function deleteRoutine(id) {
+        try {
+            const response = await fetch(`/routines/${id}`, {
+                method: 'DELETE'
+            });
+
+            if(!response.ok) {
+                throw new Error(`루틴 삭제 실패 (${response.status})`);
+            }
+
+            await Promise.all([loadRoutines(), loadManagedRoutines()]);
+
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
     async function addRoutine(event) {
         event.preventDefault();
         const title = routineTitle.trim();
@@ -206,6 +223,9 @@ export default function TodayRoutineList() {
                                     onClick={() => changeRoutineEnabled(routine.id, !routine.enabled)}
                                 >
                                     {routine.enabled ? '끄기' : '켜기'}
+                                </button>
+                                <button type="button" onClick={() => deleteRoutine(routine.id)}>
+                                    삭제
                                 </button>
                             </li>
                     ))}
